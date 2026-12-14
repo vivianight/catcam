@@ -80,13 +80,13 @@ const lock=(d,x0,y0,x1,y1,wd,color)=>{const X=v=>d*w*v,Y=v=>h*v;
 blob([X(x0),Y(y0),X(x1+.16),Y(y0+.25),X(x1-.14),Y(y1-.42),X(x1+.14),Y(y1),
 X(x1-.04),Y(y1-.04),X(x1-wd),Y(y1-.3),X(x1-wd+.06),Y((y0+y1)/2),X(x1-wd+.1),Y(y0+.3),X(x0-wd*.5),Y(y0+.08),X(x0),Y(y0)],color,edge,w*.01)};
 for(const d of[-1,1]){
-lock(d,.2,-.17,.86,1.62,.4,'#A48BD4');
-lock(d,.24,-.18,.76,1.36,.3,'#B9A2E3');
-lock(d,.2,-.18,.67,.98,.22,'#C8B5EC')}
+lock(d,.2,-.29,.86,1.62,.4,'#A48BD4');
+lock(d,.24,-.3,.76,1.36,.3,'#B9A2E3');
+lock(d,.2,-.3,.67,.98,.22,'#C8B5EC')}
 // 发顶
-blob([-w*.54,h*.08,-w*.52,-h*.27,w*.52,-h*.27,w*.54,h*.08,w*.3,-h*.08,-w*.3,-h*.08,-w*.54,h*.08],hair,edge,w*.01);
+blob([-w*.54,h*.08,-w*.54,-h*.45,w*.54,-h*.45,w*.54,h*.08,w*.3,-h*.08,-w*.3,-h*.08,-w*.54,h*.08],hair,edge,w*.01);
 // 头顶两个圆丸子：紫色 + 白蝴蝶结
-for(const d of[-1,1]){const x=d*w*.46,y=-h*.17;
+for(const d of[-1,1]){const x=d*w*.46,y=-h*.31;
 dot(x,y,w*.21,w*.2,'#8E74C2');dot(x,y,w*.195,w*.185,'#B9A2E3');
 g.strokeStyle='#8E74C2';g.lineWidth=w*.015;g.lineCap='round';g.beginPath();g.arc(x,y,w*.11,.4,4.4);g.stroke();
 const bx=x,by=y+w*.15,r=w*.085;
