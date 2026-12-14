@@ -7,7 +7,6 @@ canvas{max-width:100%;max-height:70vh}button{margin:6px;padding:14px 22px;border
 <canvas id="c"></canvas><p id="msg"></p>
 <div>美颜 <input id="b" type="range" min="0" max="100" value="50"></div>
 <div>耳朵大小 <input id="s" type="range" min="60" max="150" value="100"></div>
-<div><label><input id="nb" type="checkbox" checked> 去眉毛</label></div>
 <button id="start">打开相机</button><button id="flip">翻转</button><button id="snap">拍照</button>
 <div id="shot" hidden><p>长按图片 → 存储到照片</p><img id="out" alt="照片"><br><button id="back">继续拍</button></div>
 <video id="v" playsinline muted hidden></video>
@@ -28,22 +27,17 @@ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{
 v.srcObject=stream;await v.play();$('start').hidden=true;if(!marker){$('msg').textContent='猫耳朵加载中…';loadModel()}}
 catch(e){$('msg').textContent='打不开相机：'+e.name+'。请用 Safari 打开并允许相机。'}}
 function path(p,ids){ids.forEach((i,n)=>g[n?'lineTo':'moveTo'](p[i].x*c.width,p[i].y*c.height));g.closePath()}
-function beauty(p,k){
-// 缩小再放大 = 柔焦（iOS Safari 不支持 canvas filter）
+const soft=document.createElement('canvas'),pg=soft.getContext('2d'),mask=document.createElement('canvas'),mg=mask.getContext('2d');
+function beauty(p,k){ // 只磨皮；蒙版边缘羽化，避开眉眼和嘴
 small.width=c.width/5;small.height=c.height/5;sg.drawImage(c,0,0,small.width,small.height);
-g.save();g.beginPath();path(p,OVAL);HOLES.forEach(h=>path(p,h));g.clip('evenodd');
-g.globalAlpha=.7*k;g.drawImage(small,0,0,c.width,c.height);
-g.globalCompositeOperation='screen';g.globalAlpha=.14*k;g.fillStyle='#ffe9e4';g.fillRect(0,0,c.width,c.height);g.restore()}
-const patch=document.createElement('canvas'),pg=patch.getContext('2d');
-function noBrows(p){ // 用眉毛上方的额头皮肤盖住眉毛，边缘羽化
-const h=Math.hypot((p[10].x-p[152].x)*c.width,(p[10].y-p[152].y)*c.height),dx=(p[10].x-p[152].x)*c.width/h,dy=(p[10].y-p[152].y)*c.height/h;
-patch.width=c.width;patch.height=c.height;
-pg.save();pg.shadowColor='#000';pg.shadowBlur=h*.025;pg.shadowOffsetX=c.width*2;
-for(const ids of HOLES.slice(3)){const q=ids.map(i=>[p[i].x*c.width,p[i].y*c.height]);
-const mx=q.reduce((t,a)=>t+a[0],0)/q.length,my=q.reduce((t,a)=>t+a[1],0)/q.length;
-pg.beginPath();q.forEach(([x,y],n)=>pg[n?'lineTo':'moveTo'](mx+(x-mx)*1.3-c.width*2,my+(y-my)*1.6));pg.closePath();pg.fill()}
-pg.restore();pg.globalCompositeOperation='source-in';pg.drawImage(c,-dx*h*.085,-dy*h*.085);pg.globalCompositeOperation='source-over';
-g.drawImage(patch,0,0)}
+const W=c.width,H=c.height,h=Math.hypot((p[10].x-p[152].x)*W,(p[10].y-p[152].y)*H);
+mask.width=soft.width=W;mask.height=soft.height=H;
+const shape=(ids,grow,blur)=>{const q=ids.map(i=>[p[i].x*W,p[i].y*H]),mx=q.reduce((t,a)=>t+a[0],0)/q.length,my=q.reduce((t,a)=>t+a[1],0)/q.length;
+mg.shadowBlur=h*blur;mg.beginPath();q.forEach(([x,y],n)=>mg[n?'lineTo':'moveTo'](mx+(x-mx)*grow-W*2,my+(y-my)*grow));mg.closePath();mg.fill()};
+mg.shadowColor='#000';mg.shadowOffsetX=W*2;shape(OVAL,.95,.08);
+mg.globalCompositeOperation='destination-out';HOLES.forEach((ids,i)=>{shape(ids,i>2?1.35:1.25,.05);shape(ids,1.1,.03)});
+pg.drawImage(small,0,0,W,H);pg.globalCompositeOperation='destination-in';pg.drawImage(mask,0,0);
+g.save();g.globalAlpha=.65*k;g.drawImage(soft,0,0);g.restore()}
 function ears(p){
 const P=i=>({x:p[i].x*c.width,y:p[i].y*c.height});
 let a=P(234),b=P(454);if(a.x>b.x)[a,b]=[b,a];
@@ -57,7 +51,8 @@ function loop(){requestAnimationFrame(loop);if(!v.videoWidth||v.currentTime===la
 if(c.width!==v.videoWidth||c.height!==v.videoHeight){c.width=v.videoWidth;c.height=v.videoHeight}
 g.save();if(face==='user'){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(v,0,0);g.restore();
 if(!marker)return;faces=marker.detectForVideo(c,performance.now()).faceLandmarks;
-const k=$('b').value/100;for(const p of faces){if($('nb').checked)noBrows(p);if(k)beauty(p,k);ears(p)}}
+const k=$('b').value/100;if(k){g.save();g.globalCompositeOperation='screen';g.globalAlpha=.1*k;g.fillStyle='#ffe9e4';g.fillRect(0,0,c.width,c.height);g.restore()}
+for(const p of faces){if(k)beauty(p,k);ears(p)}}
 $('start').onclick=start;$('flip').onclick=()=>{face=face==='user'?'environment':'user';start()};
 $('snap').onclick=()=>{if(!v.videoWidth)return;$('out').src=c.toDataURL('image/jpeg',.92);$('shot').hidden=false};
 $('back').onclick=()=>$('shot').hidden=true;
