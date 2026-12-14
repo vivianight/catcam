@@ -7,6 +7,7 @@ canvas{max-width:100%;max-height:70vh}button{margin:6px;padding:14px 22px;border
 <canvas id="c"></canvas><p id="msg"></p>
 <div>美颜 <input id="b" type="range" min="0" max="100" value="50"></div>
 <div>耳朵大小 <input id="s" type="range" min="60" max="150" value="100"></div>
+<div><label><input type="radio" name="ear" value="cat" checked> 猫耳朵</label> <label><input type="radio" name="ear" value="bunny"> 兔耳朵</label></div>
 <button id="start">打开相机</button><button id="flip">翻转</button><button id="snap">拍照</button>
 <div id="shot" hidden><p>长按图片 → 存储到照片</p><img id="out" alt="照片"><br><button id="back">继续拍</button></div>
 <video id="v" playsinline muted hidden></video>
@@ -45,7 +46,10 @@ const top=P(10),chin=P(152),w=Math.hypot(b.x-a.x,b.y-a.y),z=w*$('s').value/100;
 g.save();g.translate(top.x,top.y);g.rotate(Math.atan2(b.y-a.y,b.x-a.x));
 for(const d of[-1,1]){g.save();g.translate(d*w*.34,-Math.hypot(top.x-chin.x,top.y-chin.y)*.08);g.scale(d,1);g.rotate(.22);
 const tri=(k,color)=>{g.fillStyle=color;g.beginPath();g.moveTo(-z*.22*k,z*.05);g.quadraticCurveTo(-z*.12*k,-z*.34*k,z*.07*k,-z*.45*k);g.quadraticCurveTo(z*.24*k,-z*.22*k,z*.22*k,z*.05);g.quadraticCurveTo(0,-z*.04,-z*.22*k,z*.05);g.fill()};
-tri(1,'#F2A65A');tri(.62,'#F6C1B5');g.restore()}
+if(document.querySelector('[name=ear]:checked').value==='bunny'){
+const oval=(rx,ry,color)=>{g.fillStyle=color;g.beginPath();g.ellipse(0,-z*.42,z*rx,z*ry,0,0,7);g.fill()};
+g.strokeStyle='#E6D5D5';g.lineWidth=z*.015;oval(.13,.45,'#FFFDFB');g.stroke();oval(.065,.34,'#F6B9C0')}
+else{tri(1,'#F2A65A');tri(.62,'#F6C1B5')}g.restore()}
 g.restore()}
 function loop(){requestAnimationFrame(loop);if(!v.videoWidth||v.currentTime===last)return;last=v.currentTime;
 if(c.width!==v.videoWidth||c.height!==v.videoHeight){c.width=v.videoWidth;c.height=v.videoHeight}
