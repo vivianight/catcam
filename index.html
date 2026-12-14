@@ -8,7 +8,7 @@ canvas{max-width:100%;max-height:70vh}button{margin:6px;padding:14px 22px;border
 <div>美颜 <input id="b" type="range" min="0" max="100" value="50"></div>
 <div>耳朵大小 <input id="s" type="range" min="60" max="150" value="100"></div>
 <div><label><input type="radio" name="ear" value="cat" checked> 猫耳朵</label> <label><input type="radio" name="ear" value="bunny"> 兔耳朵</label> <label><input type="radio" name="ear" value="none"> 不戴</label></div>
-<div><label><input id="of" type="checkbox"> 波波头+小熊装</label></div>
+<div><label><input id="of" type="checkbox"> 长发+小熊装</label></div>
 <button id="start">打开相机</button><button id="flip">翻转</button><button id="snap">拍照</button>
 <div id="shot" hidden><p>长按图片 → 存储到照片</p><img id="out" alt="照片"><br><button id="back">继续拍</button></div>
 <video id="v" playsinline muted hidden></video>
@@ -70,21 +70,31 @@ let a=P(234),b=P(454);if(a.x>b.x)[a,b]=[b,a];
 const top=P(10),chin=P(152),w=Math.hypot(b.x-a.x,b.y-a.y),h=Math.hypot(top.x-chin.x,top.y-chin.y);
 g.save();g.translate(top.x,top.y);g.rotate(Math.atan2(b.y-a.y,b.x-a.x));
 const hair='#B9A2E3',edge='#8E74C2';
-// 波波头：两侧到下巴，发尾内扣
-for(const d of[-1,1])blob([0,-h*.2,d*w*.42,-h*.22,d*w*.72,h*.1,d*w*.7,h*.5,d*w*.72,h*.82,d*w*.62,h*.98,d*w*.38,h*.94,d*w*.52,h*.82,d*w*.52,h*.6,d*w*.46,h*.4,d*w*.44,h*.2,d*w*.3,h*.02,0,h*.02],hair,edge,w*.012);
+// 小熊连帽衫：从下巴往下
+const y=h*1.08,brown='#2B2730',line='#E7B94C';
+blob([-w*.34,y-h*.08,-w*.9,y,-w*1.15,y+h*.5,-w*1.3,y+h*2,-w*.4,y+h*2,w*.4,y+h*2,w*1.3,y+h*2,w*1.15,y+h*.5,w*.9,y,w*.34,y-h*.08,w*.2,y+h*.2,-w*.2,y+h*.2,-w*.34,y-h*.08],brown,line,w*.015);
+for(const d of[-1,1]){g.strokeStyle='#FF8FB1';g.lineWidth=w*.03;g.beginPath();g.moveTo(d*w*.14,y+h*.15);g.lineTo(d*w*.17,y+h*.5);g.stroke()}
+for(const[x,sy,r]of[[-.55,.8,.12],[.52,.62,.09],[.4,1.15,.07]]){g.fillStyle='#F2C14E';g.beginPath();for(let i=0;i<10;i++){const t=i*Math.PI/5-Math.PI/2,k=w*r*(i%2?.45:1);g[i?'lineTo':'moveTo'](w*x+k*Math.cos(t),y+h*sy+k*Math.sin(t))}g.fill()}
+// 长发：三层发束，发尾外翘
+const lock=(d,x0,y0,x1,y1,wd,color)=>{const X=v=>d*w*v,Y=v=>h*v;
+blob([X(x0),Y(y0),X(x1+.16),Y(y0+.25),X(x1-.14),Y(y1-.42),X(x1+.14),Y(y1),
+X(x1-.04),Y(y1-.04),X(x1-wd),Y(y1-.3),X(x1-wd+.06),Y((y0+y1)/2),X(x1-wd+.1),Y(y0+.3),X(x0-wd*.5),Y(y0+.08),X(x0),Y(y0)],color,edge,w*.01)};
+for(const d of[-1,1]){
+lock(d,.2,-.17,.86,1.62,.4,'#A48BD4');
+lock(d,.24,-.18,.76,1.36,.3,'#B9A2E3');
+lock(d,.2,-.18,.67,.98,.22,'#C8B5EC')}
+// 发顶
+blob([-w*.54,h*.08,-w*.52,-h*.27,w*.52,-h*.27,w*.54,h*.08,w*.3,-h*.08,-w*.3,-h*.08,-w*.54,h*.08],hair,edge,w*.01);
 // 头顶两个圆丸子
 for(const d of[-1,1]){const x=d*w*.46,y=-h*.17;
 dot(x,y,w*.21,w*.2,edge);dot(x,y,w*.195,w*.185,hair);
 g.strokeStyle=edge;g.lineWidth=w*.015;g.lineCap='round';g.beginPath();g.arc(x,y,w*.11,.4,4.4);g.stroke()}
-// 斜刘海：从一侧分缝扫向另一侧
-blob([-w*.53,h*.12,-w*.52,-h*.26,w*.5,-h*.27,w*.53,h*.2,w*.42,h*.04,w*.3,-h*.03,w*.2,-h*.05,w*.06,h*.09,-w*.2,h*.2,-w*.53,h*.24,-w*.54,h*.2,-w*.54,h*.16,-w*.53,h*.12],hair,edge,w*.012);
-g.strokeStyle=edge;g.lineWidth=w*.01;for(const k of[0,1,2]){g.beginPath();g.moveTo(w*(.2+k*.03),-h*(.1-k*.02));g.quadraticCurveTo(-w*.05,h*(.02+k*.04),-w*(.4-k*.06),h*(.15+k*.02));g.stroke()}
-// 小熊连帽衫：从下巴往下
-const y=h*1.08,brown='#2B2730',line='#E7B94C';
-for(const d of[-1,1]){dot(d*w*.8,y+h*.02,w*.17,w*.17,brown);dot(d*w*.8,y+h*.02,w*.09,w*.09,'#FF9FBC')}
-blob([-w*.34,y-h*.08,-w*.9,y,-w*1.15,y+h*.5,-w*1.3,y+h*2,-w*.4,y+h*2,w*.4,y+h*2,w*1.3,y+h*2,w*1.15,y+h*.5,w*.9,y,w*.34,y-h*.08,w*.2,y+h*.2,-w*.2,y+h*.2,-w*.34,y-h*.08],brown,line,w*.015);
-for(const d of[-1,1]){g.strokeStyle='#FF8FB1';g.lineWidth=w*.03;g.beginPath();g.moveTo(d*w*.14,y+h*.15);g.lineTo(d*w*.17,y+h*.5);g.stroke();dot(d*w*.17,y+h*.54,w*.055,w*.055,'#FF8FB1')}
-for(const[x,sy,r]of[[-.55,.8,.12],[.52,.62,.09],[.4,1.15,.07]]){g.fillStyle='#F2C14E';g.beginPath();for(let i=0;i<10;i++){const t=i*Math.PI/5-Math.PI/2,k=w*r*(i%2?.45:1);g[i?'lineTo':'moveTo'](w*x+k*Math.cos(t),y+h*sy+k*Math.sin(t))}g.fill()}
+// 三七分刘海
+const px=-w*.2,py=-h*.13;
+blob([px,py,-w*.3,-h*.1,-w*.52,h*.02,-w*.57,h*.34,-w*.48,h*.18,-w*.4,h*.13,-w*.3,h*.12,-w*.26,h*.04,-w*.22,-h*.04,px,py],'#C8B5EC',edge,w*.01);
+blob([px,py,w*.14,-h*.2,w*.56,-h*.06,w*.58,h*.42,w*.46,h*.2,w*.38,h*.15,w*.3,h*.16,w*.32,h*.1,w*.28,h*.07,w*.2,h*.05,w*.14,h*.12,w*.02,h*.13,-w*.14,h*.11,-w*.02,h*.05,-w*.16,-h*.02,px,py],hair,edge,w*.01);
+g.lineCap='round';g.strokeStyle='#E3D7F7';g.lineWidth=w*.016;
+for(const[ex,ey]of[[.5,.2],[.3,.09],[.06,.09]]){g.beginPath();g.moveTo(px+w*.04,py);g.quadraticCurveTo(w*(ex*.7),-h*.11,w*ex,h*ey);g.stroke()}
 g.restore()}
 function loop(){requestAnimationFrame(loop);if(!v.videoWidth||v.currentTime===last)return;last=v.currentTime;
 if(c.width!==v.videoWidth||c.height!==v.videoHeight){c.width=v.videoWidth;c.height=v.videoHeight}
